@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, Button, Image, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions, useMicrophonePermissions,
   type CameraType, type CameraMode } from "expo-camera";
 import * as MediaLibrary from "expo-media-library";
@@ -7,6 +7,28 @@ import { File } from "expo-file-system";
 import { VistaVideo } from "./components/VistaVideo";
 
 type Captura = { uri: string; tipo: "foto" | "video" };
+
+// Botón personalizado que reemplaza al Button básico
+function Boton({ titulo, onPress, disabled = false, variante = "secundario" }: {
+  titulo: string;
+  onPress: () => void;
+  disabled?: boolean;
+  variante?: "primario" | "secundario" | "peligro";
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled}
+      style={({ pressed }) => [
+        styles.boton,
+        styles[variante],
+        disabled && styles.botonDeshabilitado,
+        pressed && styles.botonPresionado,
+      ]}>
+      <Text style={[styles.botonTexto, variante === "primario" && styles.botonTextoOscuro]}>
+        {titulo}
+      </Text>
+    </Pressable>
+  );
+}
 
 export default function App() {
   const cameraRef = useRef<CameraView | null>(null);
@@ -90,7 +112,7 @@ export default function App() {
   if (!permission.granted) return (
     <View style={styles.center}>
       <Text>Se necesita permiso para usar la cámara.</Text>
-      <Button title="Permitir cámara" onPress={requestPermission} />
+      <Boton titulo="Permitir cámara" onPress={requestPermission} variante="primario" />
     </View>
   );
 
@@ -103,8 +125,10 @@ export default function App() {
       ) : (
         <VistaVideo key={captura.uri} uri={captura.uri} />
       )}
-      <Button title="Guardar en galería" onPress={guardarCaptura} disabled={ocupado} />
-      <Button title="Descartar" onPress={descartarCaptura} disabled={ocupado} />
+      <Boton titulo="Guardar en galería" onPress={guardarCaptura}
+        disabled={ocupado} variante="primario" />
+      <Boton titulo="Descartar" onPress={descartarCaptura}
+        disabled={ocupado} variante="peligro" />
     </View>
   );
 
@@ -112,27 +136,48 @@ export default function App() {
     <View style={styles.container}>
       <CameraView ref={cameraRef} style={styles.camera}
         facing={facing} mode={modo} onCameraReady={() => setReady(true)} />
-      <Text style={styles.label}>
-        {grabando ? "Grabando..." : ready ? "Cámara lista" : "Iniciando..."}
-      </Text>
-      <Button title="Cambiar frontal/posterior" onPress={cambiarLente}
-        disabled={grabando || ocupado} />
-      <Button title={modo === "picture" ? "Pasar a video" : "Pasar a foto"}
-        onPress={cambiarModo} disabled={grabando || ocupado} />
-      {modo === "picture" ? (
-        <Button title="Tomar foto" onPress={tomarFoto} disabled={!ready || ocupado} />
-      ) : (
-        <Button title={grabando ? "Detener video" : "Grabar video"}
-          onPress={grabando ? detenerVideo : iniciarVideo}
-          disabled={!ready || ocupado} />
-      )}
+      <View style={styles.controles}>
+        <Text style={styles.label}>
+          {grabando ? "Grabando..." : ready ? "Cámara lista" : "Iniciando..."}
+        </Text>
+        <Boton titulo="Cambiar frontal/posterior" onPress={cambiarLente}
+          disabled={grabando || ocupado} />
+        <Boton titulo={modo === "picture" ? "Pasar a video" : "Pasar a foto"}
+          onPress={cambiarModo} disabled={grabando || ocupado} />
+        {modo === "picture" ? (
+          <Boton titulo="Tomar foto" onPress={tomarFoto}
+            disabled={!ready || ocupado} variante="primario" />
+        ) : (
+          <Boton titulo={grabando ? "Detener video" : "Grabar video"}
+            onPress={grabando ? detenerVideo : iniciarVideo}
+            disabled={!ready || ocupado}
+            variante={grabando ? "peligro" : "primario"} />
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#101820" },
-  center: { flex: 1, justifyContent: "center", padding: 24 },
+  container: { flex: 1, backgroundColor: "#101820", paddingTop: 40 },
+  center: { flex: 1, justifyContent: "center", padding: 24, paddingBottom: 60, gap: 10 },
   camera: { flex: 1 },
-  label: { color: "white", textAlign: "center", padding: 18 },
+  controles: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 60, gap: 8 },
+  label: { color: "white", textAlign: "center", padding: 8 },
+
+  // Botones
+  boton: {
+    paddingVertical: 14, paddingHorizontal: 20, borderRadius: 28,
+    alignItems: "center", justifyContent: "center",
+  },
+  primario: { backgroundColor: "#FFD60A" },
+  secundario: {
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.35)",
+  },
+  peligro: { backgroundColor: "#FF3B30" },
+  botonDeshabilitado: { opacity: 0.4 },
+  botonPresionado: { transform: [{ scale: 0.97 }], opacity: 0.85 },
+  botonTexto: { color: "white", fontSize: 16, fontWeight: "600" },
+  botonTextoOscuro: { color: "#101820" },
 });
