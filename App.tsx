@@ -1,7 +1,12 @@
 
 import { useRef, useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Alert, Button, Image, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions, type CameraType } from "expo-camera";
+import * as MediaLibrary from "expo-media-library";
+import { File } from "expo-file-system";
+
+type Captura = { uri: string; tipo: "foto" | "video" };
+
 export default function App() {
  const cameraRef = useRef<CameraView | null>(null);
  const [permission, requestPermission] = useCameraPermissions();
