@@ -15,22 +15,24 @@ export default function App() {
 
  if (!permission) return <Text>Consultando permiso...</Text>;
  if (!permission.granted) return (
- <View style={styles.center}>
- <Text>Se necesita permiso para usar la cámara.</Text>
- <Button title="Permitir cámara" onPress={requestPermission} />
- </View>
+    <View style={styles.center}>
+    <Text>Se necesita permiso para usar la cámara.</Text>
+    <Button title="Permitir cámara" onPress={requestPermission} />
+    </View>
  );
  return (
- <View style={styles.container}>
- <CameraView ref={cameraRef} style={styles.camera}
- facing={facing} onCameraReady={() => setReady(true)} />
- <Text style={styles.label}>{ready ? "Cámara lista" : "Iniciando..."}</Text>
- </View>
+  <View style={styles.container}>
+    <CameraView ref={cameraRef} style={styles.camera}
+      facing={facing} onCameraReady={() => setReady(true)} />
+    <Text style={styles.label}>{ready ? "Cámara lista" : "Iniciando..."}</Text>
+    <Button title="Cambiar frontal/posterior" onPress={cambiarLente} />
+  </View>
  );
 }
 const styles = StyleSheet.create({
- container: { flex: 1, backgroundColor: "#101820" },
- center: { flex: 1, justifyContent: "center", padding: 24 },
- camera: { flex: 1 },
- label: { color: "white", textAlign: "center", padding: 18 },
+  container: { flex: 1, backgroundColor: "#101820" },
+  center: { flex: 1, justifyContent: "center", padding: 24 },
+  camera: { flex: 1 },
+  label: { color: "white", textAlign: "center", padding: 18 },
 });
+
