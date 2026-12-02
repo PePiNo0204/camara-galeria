@@ -1,20 +1,36 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
 
+import { useRef, useState } from "react";
+import { Button, StyleSheet, Text, View } from "react-native";
+import { CameraView, useCameraPermissions, type CameraType } from "expo-camera";
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+ const cameraRef = useRef<CameraView | null>(null);
+ const [permission, requestPermission] = useCameraPermissions();
+ const [facing, setFacing] = useState<CameraType>("back");
+ const [ready, setReady] = useState(false);
 
+   function cambiarLente() {
+    setReady(false);
+    setFacing(actual => actual === "back" ? "front" : "back");
+  }
+
+ if (!permission) return <Text>Consultando permiso...</Text>;
+ if (!permission.granted) return (
+ <View style={styles.center}>
+ <Text>Se necesita permiso para usar la cámara.</Text>
+ <Button title="Permitir cámara" onPress={requestPermission} />
+ </View>
+ );
+ return (
+ <View style={styles.container}>
+ <CameraView ref={cameraRef} style={styles.camera}
+ facing={facing} onCameraReady={() => setReady(true)} />
+ <Text style={styles.label}>{ready ? "Cámara lista" : "Iniciando..."}</Text>
+ </View>
+ );
+}
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+ container: { flex: 1, backgroundColor: "#101820" },
+ center: { flex: 1, justifyContent: "center", padding: 24 },
+ camera: { flex: 1 },
+ label: { color: "white", textAlign: "center", padding: 18 },
 });
